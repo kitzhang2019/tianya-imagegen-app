@@ -747,7 +747,7 @@ export async function regenerateJob(id) {
  * 种子、同一套提示词/模型/LoRA/超分设置，只把后端换成 Colab，状态回到本地
  * 排队，由已有的 pumpQueue → runColabJob 那条路提交到中转（拿新的
  * colabJobId、进轮询）。只允许失败的任务切——成功/进行中的任务请走正常
- * 流程；UI 层也会把按钮置灰，这里再拦一道。 */
+ * 流程；UI 层只在失败的 Kaggle 任务上渲染按钮，这里再拦一道。 */
 export async function switchToColabJob(id) {
   const old = jobs.find((j) => j.id === id);
   if (!old) throw new Error("找不到这条任务");

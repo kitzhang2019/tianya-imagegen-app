@@ -1,4 +1,6 @@
 // tests/jobs-switch-colab.test.mjs — v3.0.1：任务卡片「切换到 Colab」按钮。
+// v3.0.2：按钮只在失败的 Kaggle 任务卡片上渲染——成功/进行中的任务、
+// Colab 后端的任务都没有这个按钮（之前是每张卡片都有，没失败的只是置灰）。
 // 失败任务还是这一单，原地改成走 Colab 再提交：同一个 id、同一个种子、
 // 同一套提示词/模型/LoRA/超分设置，只把后端换成 Colab，状态回到排队，
 // 由 pumpQueue → runColabJob 重新提交（拿新的 colabJobId、进轮询）。
@@ -176,4 +178,15 @@ test("成功的任务不能切换：抛错", async () => {
 
 test("找不到的 id 抛错", async () => {
   await assert.rejects(() => switchToColabJob(99999), /找不到这条任务/);
+});
+
+test("卡片渲染：按钮只在失败的 Kaggle 任务上出现", () => {
+  // 按钮整行包在 failed && 后端不是 colab 的条件里——成功/进行中/Colab
+  // 任务的卡片上根本没有这个按钮，不再是“每张卡都有、没失败的置灰”。
+  const mainJs = fs.readFileSync(new URL("../src/main.js", import.meta.url), "utf8");
+  assert.match(
+    mainJs,
+    /\$\{failed && job\.backend !== "colab" \? `<button type="button" class="mini-btn" data-switch-colab="\$\{job\.id\}">切换到 Colab<\/button>` : ""\}/,
+  );
+  assert.doesNotMatch(mainJs, /data-switch-colab="\$\{job\.id\}"\$\{failed \? "" : " disabled"\}/);
 });
